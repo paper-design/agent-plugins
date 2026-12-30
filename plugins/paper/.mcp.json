@@ -3,7 +3,19 @@
     "paper": {
       "type": "http",
       "url": "https://mcp.paper.design",
-      "oauth_resource": "https://mcp.paper.design"
+      "oauth_resource": "https://mcp.paper.design",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://login.paper.design/oauth2/authorize",
+            "tokenUrl": "https://login.paper.design/oauth2/token",
+            "client": {
+              "mode": "cimd"
+            }
+          }
+        }
+      }
     }
   }
 }

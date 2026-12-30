@@ -21,7 +21,7 @@ No desktop install is required: everything runs through the remote server.
 This folder uses the Codex plugin layout, the same one every plugin in OpenAI's curated catalog ships:
 
 - `.codex-plugin/plugin.json`: identity and listing metadata (`interface`), with review test cases under `extensions.com.openai`.
-- `.mcp.json`: the remote MCP server. OAuth is discovered from the server itself (401 + `resource_metadata`); nothing secret lives here.
+- `.mcp.json` declares the remote MCP server, OAuth endpoints and CIMD client mode. [OpenAI requires these settings in every submission ZIP](https://developers.openai.com/plugins/deploy/submission#configure-authentication-for-submission) even when clients can discover the endpoints at sign-in. Keep credentials out of the ZIP.
 - `assets/`: listing icon.
 
 We deliberately don't use the portable Agent Plugins layout (root `plugin.json` + `mcp.json`): Codex applies an 8 KB per-tool / 64 KB total budget to servers declared that way and silently hides tools past it, which drops Paper's write tools. The Codex layout has no such budget. See openai/codex#44308.

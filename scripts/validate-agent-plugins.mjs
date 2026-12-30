@@ -360,6 +360,34 @@ function loadPackage(pluginDir, label) {
 
 const REMOTE_TRANSPORTS = new Set(["http", "streamable_http", "streamable-http"]);
 
+function validateMcpAuth(label, auth) {
+  if (!["none", "oauth", "mixed"].includes(auth?.type)) {
+    fail(`${label}: extensions["com.openai"].auth.type must be none, oauth, or mixed`);
+    return;
+  }
+  if (auth.clientSecret !== undefined || auth.client?.clientSecret !== undefined) {
+    fail(`${label}: enter the client secret in the portal, never in the package`);
+  }
+  if (auth.type === "none") return;
+
+  const mode = auth.client?.mode;
+  if (!["cimd", "dcr", "provided"].includes(mode)) {
+    fail(`${label}: auth.client.mode must be cimd, dcr, or provided`);
+  }
+  if (mode === "provided" && (typeof auth.client.clientId !== "string" || !auth.client.clientId.trim())) {
+    fail(`${label}: auth.client.clientId is required for a provided client`);
+  }
+
+  // The portal requires explicit endpoints even when OAuth discovery works.
+  const endpoints = ["authorizationUrl", "tokenUrl"];
+  if (mode === "dcr") endpoints.push("registrationUrl");
+  for (const field of endpoints) {
+    if (typeof auth[field] !== "string" || !isHttpsUrl(auth[field])) {
+      fail(`${label}: auth.${field} must be an HTTPS URL without credentials`);
+    }
+  }
+}
+
 function validateMcpConfig(pkg, label) {
   if (!existsSync(pkg.mcpPath)) return;
   const mcp = loadJSON(pkg.mcpPath, `${label} ${relative(root, pkg.mcpPath)}`);
@@ -390,6 +418,9 @@ function validateMcpConfig(pkg, label) {
     // Also what a fixed credential would look like, and credentials never belong in the package
     if (server.headers !== undefined && Object.keys(server.headers).length > 0) {
       fail(`${serverLabel}: public submission rejects nonempty headers`);
+    }
+    if (pkg.layout === "codex") {
+      validateMcpAuth(serverLabel, server.extensions?.["com.openai"]?.auth);
     }
   }
 }
